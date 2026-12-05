@@ -187,7 +187,10 @@ async function main() {
   function doCommand({ type, arg }) {
     if (type === 'expression') { run('mood', async (c) => { m.setExpression(arg); await c.wait(arg === 'sleeping' ? 20 : 6); m.setExpression(BASE); }); }
     else if (type === 'voice-chatter') talk?.chatter();
-    else if (type === 'jarvis-listen') talk?.listen();
+    else if (type === 'jarvis-listen') talk?.listen(arg || {});
+    else if (type === 'voice-stop') talk?.stop();
+    else if (type === 'aware') setEye(arg);
+    else if (type === 'pet-action') petAction(arg);
     else if (type === 'jarvis-thinking') talk?.thinking(arg);
     else if (type === 'jarvis-reply' || type === 'jarvis-say') talk?.reply(arg);
     else if (type === 'summon') {
@@ -201,6 +204,23 @@ async function main() {
       run('trick:' + arg, map[arg] || ((c) => inPlaceTrick(c, arg)));
     }
   }
+  function petAction(a) {
+    if (a === 'come') return doCommand({ type: 'come' });
+    if (a === 'bigger' || a === 'smaller') { window.pet.resizeBy(a === 'bigger' ? 1.25 : 0.8); run('size', async (c) => { m.setExpression(a === 'bigger' ? 'cool' : 'surprised'); await c.trick('hop', .7); await c.wait(1); m.setExpression(BASE); }); return; }
+    if (a === 'wake') { run('wake', wake); return; }
+    if (a === 'stop') { run('stop', async (c) => { m.setExpression(BASE); await c.wait(.1); }); return; }
+    if (a === 'dance') { run('trick:dance', async (c) => { m.setExpression('happy'); say(pick(['♪ ♫', 'Watch this.', 'Dance break!']), 1.6, true); for (let i = 0; i < 2; i++) { await c.trick('dance', 2.4); } m.setExpression('cool'); await c.wait(1.2); m.setExpression(BASE); }); return; }
+    if (a === 'nod' || a === 'shake' || a === 'wiggle') { run('trick:' + a, async (c) => { m.setExpression(a === 'nod' ? 'happy' : a === 'shake' ? 'skeptical' : 'confused'); await c.trick(a, 1.1); await c.wait(.8); m.setExpression(BASE); }); return; }
+    doCommand({ type: 'trick', arg: a });
+  }
+
+  // eye badge: shows while Sombra is allowed to see the screen, blinks when it takes a look
+  const eye = document.getElementById('eye');
+  function setEye(a = {}) {
+    eye.classList.toggle('on', !!a.screen);
+    if (a.glance) { eye.classList.add('glance'); setTimeout(() => eye.classList.remove('glance'), 1500); }
+  }
+
   window.pet.onCommand(doCommand);
   window.pet.onSettings((s) => {
     if (Number.isFinite(s.px) && s.px !== S && pos) {

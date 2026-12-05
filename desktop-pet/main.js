@@ -269,7 +269,7 @@ app.whenReady().then(() => {
   log('start', app.getVersion(), process.platform, process.arch, 'exe', process.execPath);
   log('displays', screen.getAllDisplays().map((d) => ({ bounds: d.bounds, workArea: d.workArea, scale: d.scaleFactor })), 'primary', screen.getPrimaryDisplay().id);
   if (process.platform === 'darwin' && app.dock) app.dock.hide();
-  voice = jarvisModule.create({ app, ipcMain, shell, getWindow: () => win, send, onChange: () => { rebuildMenus(); voice?.push(); } });
+  voice = jarvisModule.create({ app, ipcMain, shell, getWindow: () => win, send, log, onChange: () => { rebuildMenus(); voice?.push(); } });
   createWindow();
   createTray();
   applyLoginItem();

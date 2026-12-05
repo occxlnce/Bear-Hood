@@ -1,7 +1,7 @@
 {
   "name": "bear-hood-pet",
   "productName": "Bear Hood Pet",
-  "version": "1.3.3",
+  "version": "1.4.0",
   "description": "A knit bear-hood mascot that lives on your desktop",
   "main": "main.js",
   "author": "El Sombra",

@@ -4,11 +4,43 @@ const path = require('path');
 const { BrowserWindow, globalShortcut, session, screen } = require('electron');
 const voiceModule = require('./voice');
 const brainModule = require('./brain');
+const winHelpers = require('./winhelpers');
+const awareModule = require('./aware');
 
-function create({ app, ipcMain, shell, getWindow, send, onChange }) {
+function create({ app, ipcMain, shell, getWindow, send, onChange, log = () => {} }) {
   let ready = false, registered = [];
   const voice = voiceModule.create({ app, ipcMain, shell, getWindow, onChange: () => { if (ready) { onChange(); registerKeys(); } } });
-  const brain = brainModule.create({ app, shell, getEnv: voice.getEnv, petCommand: (type, arg, delay = 0) => setTimeout(() => send(type, arg), delay) });
+  const helpers = winHelpers.create({ app, log });
+  const aware = awareModule.create({ app, helpers, log, onChange: (e) => { pushAware(e); if (!e?.glance && ready) onChange(); } });
+  const brain = brainModule.create({ app, shell, getEnv: voice.getEnv, petCommand: (type, arg, delay = 0) => setTimeout(() => send(type, arg), delay), getContext: () => aware.context(), screenshot: () => aware.screenshot() });
+  aware.setCompanion(async (q) => { const res = await brain.companion(q); if (res) { log('companion said', res.text); send('jarvis-say', res); } });
+  function pushAware(e = {}) { send('aware', { screen: aware.cfg().screen, apps: aware.cfg().apps, glance: !!e.glance }); }
+
+  // ---------------- wake word "Sombra" (offline, Windows speech recognizer)
+  let wakeState = 'off', listeningUntil = 0;
+  const wake = helpers.wake(['Sombra', 'Sombrah', 'Sombre'], (m) => {
+    if (m.t === 'ready') { wakeState = 'on'; log('wake ready', m.culture); onChange(); return; }
+    if (m.t === 'error') { wakeState = m.error === 'no-recognizer' ? 'no speech recognizer installed' : 'error'; log('wake error', m.error); onChange(); return; }
+    if (m.t !== 'heard') return;
+    const text = String(m.text || '').toLowerCase().replace(/^hey\s+/, '');
+    const rest = text.replace(/^(sombra|sombrah|sombre)\s*/, '').trim();
+    const conf = Number(m.conf) || 0;
+    log('wake heard', text, conf);
+    if (Date.now() < listeningUntil) return;                       // already recording a question
+    if (conf < (rest ? .55 : .72)) return;                          // too unsure: ignore
+    const cmd = rest ? winHelpers.COMMANDS[rest] : null;
+    if (!cmd) { listeningUntil = Date.now() + 17000; send('jarvis-listen', { wake: true }); return; }
+    if (cmd === 'come') send('come', null);
+    else if (cmd.startsWith('mood:')) send('expression', cmd.slice(5));
+    else if (cmd === 'quiet') send('voice-stop', null);
+    else send('pet-action', cmd);
+  });
+  function applyWake() {
+    if (aware.cfg().wake && process.platform === 'win32') { if (wakeState === 'off') wakeState = 'starting'; wake.start(); }
+    else { wake.stop(); wakeState = 'off'; }
+  }
+  app.whenReady().then(() => { applyWake(); setTimeout(() => pushAware(), 3000); });
+  app.on('will-quit', () => { wake.stop(); aware.stop(); });
   voice.setFallback((text) => brain.geminiTTS(text));
 
   // microphone for push-to-talk (only our own pages are ever loaded)
@@ -63,6 +95,18 @@ function create({ app, ipcMain, shell, getWindow, send, onChange }) {
   app.whenReady().then(registerKeys);
   app.on('will-quit', () => globalShortcut.unregisterAll());
 
+  function awareItems() {
+    const c = aware.cfg();
+    const set = (patch) => { aware.set(patch); applyWake(); pushAware(); onChange(); };
+    return [
+      { label: `Listen for “Sombra”${c.wake ? ` (${wakeState === 'on' ? 'listening' : wakeState})` : ''}`, type: 'checkbox', checked: c.wake, enabled: process.platform === 'win32', click: (i) => set({ wake: i.checked }) },
+      { label: 'Know which app I’m using', type: 'checkbox', checked: c.apps, enabled: process.platform === 'win32', click: (i) => set({ apps: i.checked }) },
+      { label: 'Let Sombra see my screen', type: 'checkbox', checked: c.screen, click: (i) => set({ screen: i.checked }) },
+      { label: 'Keep me company', submenu: [['off', 'Off'], ['rarely', 'Rarely'], ['sometimes', 'Sometimes'], ['often', 'Often']].map(([k, l]) => ({ label: l, type: 'radio', checked: c.companion === k, click: () => set({ companion: k }) })) },
+      { type: 'separator' },
+    ];
+  }
+
   function menuItems() {
     const env = voice.getEnv();
     const talkKey = registered[0] || 'hotkey', typeKey = registered[1] || 'hotkey';
@@ -72,6 +116,7 @@ function create({ app, ipcMain, shell, getWindow, send, onChange }) {
         { label: `Type to me (${typeKey.replace('Control', 'Ctrl')})`, click: openAsk },
         { label: env.GEMINI_API_KEY ? 'Brain: Gemini ready' : 'Brain: needs a Gemini key', enabled: false },
         { type: 'separator' },
+        ...awareItems(),
       ],
       bottom: [
         { label: 'Open my notes', click: () => { const fs = require('fs'); if (!fs.existsSync(brain.notesFile)) fs.writeFileSync(brain.notesFile, ''); shell.openPath(brain.notesFile); } },
@@ -80,6 +125,6 @@ function create({ app, ipcMain, shell, getWindow, send, onChange }) {
     });
   }
   ready = true;
-  return { menuItems, push: voice.push };
+  return { menuItems, push: () => { voice.push(); pushAware(); }, watching: () => aware.watching() };
 }
 module.exports = { create };

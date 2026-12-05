@@ -10,7 +10,7 @@ const GAPS = { rarely: [150, 320], sometimes: [60, 150], often: [25, 60] };
 
 export function setupTalk({ m, say, isBusy, act }) {
   const voice = window.pet.voice;
-  if (!voice) return { speak() {}, chatter() {}, listen() {}, reply() {}, thinking() {} };
+  if (!voice) return { speak() {}, chatter() {}, listen() {}, reply() {}, thinking() {}, stop() {} };
   let cfg = { muted: false, chatty: 'sometimes', ready: false };
   voice.config().then((c) => { cfg = c; }).catch(() => {});
   voice.onConfig((c) => { cfg = c; });
@@ -67,8 +67,8 @@ export function setupTalk({ m, say, isBusy, act }) {
 
   // ---------------------------------------------------------------- Jarvis: listen, think, reply
   let rec = null;
-  async function listen() {
-    if (rec) { rec.finish(); return; }           // pressing the hotkey again stops early
+  async function listen(opts = {}) {
+    if (rec) { if (!opts.wake) rec.finish(); return; }   // pressing the hotkey again stops early
     stop();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } }); }
@@ -96,7 +96,8 @@ export function setupTalk({ m, say, isBusy, act }) {
     });
     srcNode.connect(proc); proc.connect(ac.destination);   // ScriptProcessor needs a sink; it outputs silence
     act(async (c) => {
-      m.setExpression('surprised'); say('Listening…', 16, true);
+      m.setExpression('surprised'); say(opts.wake ? 'Yes? I’m listening…' : 'Listening…', 16, true);
+      if (opts.wake) c.trick('hop', .6).catch(() => {});
       const pcm = await done;
       if (!pcm) { m.setExpression('confused'); say('Didn’t catch that.', 2, true); await c.wait(2); m.setExpression('sleepy'); return; }
       m.setExpression('confused'); say('Hmm…', 30, true);
@@ -119,7 +120,7 @@ export function setupTalk({ m, say, isBusy, act }) {
   function reply(res) { act((c) => speakReply(c, res)); }
   function thinking(arg) { act(async (c) => { m.setExpression('confused'); say('Hmm…', 30, true); await c.wait(30); }); }
 
-  return { speak, chatter, listen, reply, thinking };
+  return { speak, chatter, listen, reply, thinking, stop };
 }
 
 // 16-bit mono WAV at `rate`, from Float32 chunks at `inRate`

@@ -15,12 +15,17 @@
   #grip { position: fixed; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,.92);
     box-shadow: 0 1px 5px rgba(0,0,0,.35); cursor: nwse-resize; opacity: 0; transition: opacity .2s; display: flex; align-items: center; justify-content: center; }
   #grip.on { opacity: 1; }
+  #eye { position: fixed; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 9px; background: rgba(20,20,20,.78); color: #fff;
+    font: 600 10px/1.4 system-ui, "Segoe UI", sans-serif; opacity: 0; transition: opacity .3s, background .3s; pointer-events: none; }
+  #eye.on { opacity: .85; }
+  #eye.glance { background: rgba(230,60,30,.95); opacity: 1; }
   #grip svg { width: 16px; height: 16px; pointer-events: none; }
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="bubble"></div>
+<div id="eye" title="Sombra can see your screen">👁 watching</div>
 <div id="grip" title="Drag to resize"><svg viewBox="0 0 16 16"><path d="M4 12 L12 4 M8 12 L12 8 M12 12 L12 12" stroke="#222" stroke-width="2" stroke-linecap="round" fill="none"/></svg></div>
 <script src="bundle.js"></script>
 </body>

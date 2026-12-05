@@ -407,6 +407,12 @@ export async function createMascot(stage, { glbBuffer, copyCanvas = false } = {}
       else if (tr.name === 'shake') extraRy += Math.sin(a * PI * 6) * .45 * (1 - a);
       else if (tr.name === 'dizzy') { extraRz += Math.sin(tr.t * 9) * .18 * (1 - a); x += Math.sin(tr.t * 9) * .12 * (1 - a); }
       else if (tr.name === 'wiggle') { extraRz += Math.sin(tr.t * 22) * .12 * (1 - a); }
+      else if (tr.name === 'dance') {
+        const b = tr.t * PI * 3.2;                       // ~1.6 beats per second
+        y += Math.abs(Math.sin(b)) * .28; x += Math.sin(b / 2) * .35;
+        extraRz += Math.sin(b / 2) * .32; extraRy += Math.sin(b / 4) * .5; rx += Math.cos(b) * .08;
+        sq += (Math.abs(Math.sin(b)) < .2 ? .06 : -.02);
+      }
       if (a >= 1) { const done = tr.done; st.trick = null; done?.(); }
     }
     mover.position.set(x, y + st.offY, 0);

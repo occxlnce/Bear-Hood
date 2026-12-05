@@ -37,7 +37,16 @@ npm run dist:linux   # AppImage
 - **Ctrl+Alt+B** brings it back next to your mouse if it goes missing.
 - Right-click it, or use the tray icon, for tricks, moods, size, graphics mode, launch at login and quit.
 
-### Voice assistant (optional)
+### Sombra: voice, wake word and awareness (optional)
+
+- Say **"Sombra"** to wake it hands-free (Windows' built-in offline speech recognizer listens for the name only).
+- Quick voice moves work offline: "Sombra, dance / flip / come here / go to sleep / get bigger…".
+- Anything else goes to Gemini, which can open apps, search, set reminders, take notes, check the weather and move the pet.
+- Awareness (Windows): it knows the app and window in front. With "Let Sombra see my screen" on, it can glance at the screen
+  (never while password, banking or private windows are in front), and a "watching" tag shows on the pet.
+- Toggles live in right-click > Jarvis.
+
+### Voice assistant keys
 
 API keys are never stored in this repo. The app reads them from a `.env` file in its user-data folder
 (`%APPDATA%\Bear Hood Pet\.env` on Windows). Use the tray menu **Jarvis > Set up keys…** to create and open it.
