@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; media-src 'self' blob: data:">
+<title>Bear Hood Pet</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { width: 100% !important; height: 100% !important; display: block; }
+  #bubble { position: fixed; left: 50%; top: 4px; transform: translateX(-50%); max-width: 88%; padding: 5px 9px; border-radius: 12px;
+    background: rgba(255,255,255,.95); color: #1a1a1a; font: 600 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.25); opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #bubble.on { opacity: 1; }
+  #grip { position: fixed; right: 4px; bottom: 4px; width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,.92);
+    box-shadow: 0 1px 5px rgba(0,0,0,.35); cursor: nwse-resize; opacity: 0; transition: opacity .2s; display: flex; align-items: center; justify-content: center; }
+  #grip.on { opacity: 1; }
+  #grip svg { width: 16px; height: 16px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="bubble"></div>
+<div id="grip" title="Drag to resize"><svg viewBox="0 0 16 16"><path d="M4 12 L12 4 M8 12 L12 8 M12 12 L12 12" stroke="#222" stroke-width="2" stroke-linecap="round" fill="none"/></svg></div>
+<script src="bundle.js"></script>
+</body>
+</html>

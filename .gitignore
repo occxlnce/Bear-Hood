@@ -1,0 +1,9 @@
+node_modules/
+dist/
+desktop-pet/app/bundle.js
+*.zip
+*.blend1
+.env
+*.env
+.DS_Store
+Thumbs.db

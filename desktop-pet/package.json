@@ -1,0 +1,81 @@
+{
+  "name": "bear-hood-pet",
+  "productName": "Bear Hood Pet",
+  "version": "1.3.3",
+  "description": "A knit bear-hood mascot that lives on your desktop",
+  "main": "main.js",
+  "author": "El Sombra",
+  "license": "UNLICENSED",
+  "scripts": {
+    "bundle": "esbuild src/pet.js --bundle --format=iife --minify --outfile=app/bundle.js",
+    "start": "npm run bundle && electron .",
+    "dist:win": "npm run bundle && electron-builder --win",
+    "dist:mac": "npm run bundle && electron-builder --mac",
+    "dist:linux": "npm run bundle && electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.elsombra.bearhoodpet",
+    "productName": "Bear Hood Pet",
+    "files": [
+      "main.js",
+      "preload.js",
+      "voice/**",
+      "app/**",
+      "assets/**",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.entertainment",
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Game"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  },
+  "dependencies": {}
+}

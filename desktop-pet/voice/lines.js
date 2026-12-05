@@ -1,0 +1,6 @@
+// Lines the pet can say. PREFETCH_LINES are generated once and cached; IDLE_LINES are its random chatter.
+const PET_LINES = ["*yawn* hi", "Again! Again!", "Everything’s spinning…", "Hey!", "Hi! Drag me, click me, double-click for jetpack. Right-click for tricks!", "Hold my hood!", "I wasn’t sleeping!", "Liftoff!", "Missed you!", "Oh! You’re back!", "Ooh, what’s that?", "Rude.", "Stop poking me!", "To infinity!", "Waaah!", "Wheee!", "Where are we going?", "Whoa!", "Whoaaa!", "Yeet!", "Zoom!"];
+const IDLE_LINES = ["Is it nap time yet?", "I'm not lazy. I'm conserving energy.", "Nice cursor. Very pointy.", "You've been working hard. I've been watching. Mostly sleeping, but watching.", "Psst. Take a break.", "This hood? Hand-knitted. Obviously.", "I could fly away any time I want. I just don't want to.", "Remember to drink some water.", "Five more minutes...", "Hmm. Interesting.", "Don't mind me. Just floating.", "Jetpack's fuelled. Just saying.", "You're doing great, honestly.", "Shh. I'm thinking.", "Are we there yet?", "Boop.", "I see everything.", "Okay. Fine. I'm awake."];
+const CLICK_LINES = ["Hey there.", "Yes?", "Hmph.", "What?", "Heh.", "Again?", "Ooh.", "Nice."];
+const PREFETCH_LINES = [...new Set([...PET_LINES, ...IDLE_LINES, ...CLICK_LINES])];
+module.exports = { PET_LINES, IDLE_LINES, CLICK_LINES, PREFETCH_LINES };
