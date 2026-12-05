@@ -456,13 +456,14 @@ async function main() {
   talk = setupTalk({ m, say, isBusy: () => !!current || m.busy() || !!drag || !!thrown, act: (fn) => run('talk', fn) });
 
   // self-heal: if the bear stops being drawn (GPU hiccup), reload the page
-  let blank = 0;
+  let blank = 0, stalls = 0;
   setInterval(async () => {
     if (document.hidden || m.state().flying || m.busy()) { blank = 0; return; }
     const ok = await Promise.race([m.probeVisible(), new Promise((r) => setTimeout(() => r(null), 3000))]);
-    if (ok === false) blank++; else if (ok === true) blank = 0;
-    if (ok === null) console.error('render loop stalled');
-    if (blank >= 3 || ok === null) { console.error('bear not drawn, reloading'); location.reload(); }
+    // pixel reads are unreliable on some GPUs, so a blank read is only logged; a stalled render loop reloads
+    if (ok === false && blank++ === 0) console.warn('probe saw no pixels (not reloading)');
+    if (ok === true) blank = 0;
+    if (ok === null) { stalls++; console.error('render loop stalled'); if (stalls >= 2) { console.error('reloading'); location.reload(); } } else stalls = 0;
   }, 4000);
 
   if (settings.firstRun) {
